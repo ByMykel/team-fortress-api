@@ -49,3 +49,9 @@ jobs:
         run: gh workflow run deploy.yml
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Update team-fortress-items
+        if: steps.commit.outputs.changes_detected == 'true'
+        run: gh api repos/ByMykel/team-fortress-items/dispatches -f event_type=team-fortress-api-updated
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
