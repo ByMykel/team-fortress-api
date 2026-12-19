@@ -1,0 +1,13 @@
+{
+  "name": "team-fortress-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "update": "node update.js",
+    "generate-docs": "node scripts/generate-docs.js",
+    "format": "prettier --write \"**/*.js\" --ignore-path .gitignore"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

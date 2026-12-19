@@ -1,0 +1,1309 @@
+# Team Fortress API
+
+> Every Team Fortress 2 item in plain JSON, straight from the game files.
+
+Use it for anything that needs TF2 item data: backpack viewers, trading sites, loadout builders, Discord bots. Names, qualities, images, collections and market names, all in one place. No API key, nothing to host.
+
+Every endpoint is a JSON file on GitHub, just GET it.
+
+- Base URL: `https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/{language}/{file}`
+- Hosted languages: `en`
+- Docs: https://bymykel.github.io/team-fortress-api/
+- Source: https://github.com/ByMykel/team-fortress-api
+
+## Tips
+
+- The files can be big. Grab the smallest one that has what you need, and leave `all.json` for when you really need it.
+- Every item has an `id` like `weapon-18` or `war-paint-17417`. Lists point to each other through it: `crates[].key.id` is a `keys[].id`.
+- `market_hash_name` is the Steam Community Market name of the Unique version. Other qualities go before it without "The": `Strange Team Captain`.
+- War paints and decorated weapons have one market name and image per wear in `variants`.
+- Only English is published for now. Names and descriptions are translated in other languages, `market_hash_name` is always English.
+
+## Weapons
+
+Stock weapons and unlocks, for every class.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/weapons.json
+- Size: 321 KB, 323 items
+- `stock` is `true` for the weapons every class starts with. They're under the id of their Upgradeable copy, the one that can be traded: the Shotgun is `weapon-199`. Every def index is in `def_indexes`.
+- `slots` has the slot for each class. The Shotgun is a primary for the Engineer and a secondary for the rest.
+- `stats` are the lines shown under the weapon in the game, like `-25% clip size`. `type` is `positive`, `negative` or `neutral`.
+- `paintable` is `true` when the weapon can get a war paint. The war painted versions are in [Painted weapons](painted-weapons.html).
+- `festivized` has the market name and image of the Festivized version, null when it can't be festivized.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `slot` | `string` | Loadout slot |
+| `slots` | `object` { Engineer, Spy, Medic, Pyro, Heavy, Scout, Sniper, Soldier, Demoman } | Loadout slot for each class |
+| `item_class` | `string` | Weapon class in the game files |
+| `stock` | `boolean` | One of the weapons every class starts with |
+| `paintable` | `boolean` | Can be painted (cosmetics) or get a war paint (weapons) |
+| `festivized` | `object \| null` { market_hash_name, image } | Market name and image of the Festivized version |
+| `stats` | `object[]` { text, type } | Lines shown under the item in the game, with their type |
+| `styles` | `object[]` { name, image } | Styles you can switch between |
+| `first_sale_date` | `string \| null` | Date it was added |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "weapon-208",
+    def_index: "208",
+    def_indexes: [
+      "21",
+      "208",
+    ],
+    name: "Flame Thrower",
+    description: "Afterburn reduces Medi Gun healing and resist shield effects.\nAlt-Fire: Release a blast of air that pushes enemies and projectiles and extinguishes teammates th…",
+    item_type: "Flame Thrower",
+    classes: [
+      "Pyro",
+    ],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_flamethrower_large.8e40da0e6d0cd29cf61714512207c90972c10a5f.png",
+    market_hash_name: null,
+    market_qualities: [
+      "Unique",
+      "Strange",
+    ],
+    original: {
+      name: "Upgradeable TF_WEAPON_FLAMETHROWER",
+      item_name: "#TF_Weapon_FlameThrower",
+      image_inventory: "backpack/weapons/c_models/c_flamethrower/c_flamethrower",
+    },
+    slot: "primary",
+    slots: {
+      Pyro: "primary",
+    },
+    item_class: "tf_weapon_flamethrower",
+    stock: true,
+    paintable: true,
+    festivized: {
+      market_hash_name: "Festivized Flame Thrower",
+      image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664Ma2gltnQB2Mfe9I…",
+    },
+    stats: [
+      {
+        text: "Extinguishing teammates restores 20 health",
+        type: "positive",
+      },
+    ],
+    styles: [],
+    first_sale_date: "2010-09-29",
+  },
+  // 322 more
+]
+```
+
+## Decorated weapons
+
+Gun Mettle and Tough Break skins, like the Night Owl Sniper Rifle.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/decorated_weapons.json
+- Size: 458 KB, 158 items
+- Each skin is its own item in the game files. War paints applied to a weapon are in [Painted weapons](painted-weapons.html).
+- `variants` has one entry per wear, with its `market_hash_name` and image.
+- The Strange and Unusual versions go before the name on the market: `Strange Night Owl Sniper Rifle (Field-Tested)`.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `any[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `slot` | `string` | Loadout slot |
+| `paint_kit` | `number` | War paint id |
+| `weapon` | `object` { id, name, image } | The weapon it's based on |
+| `collection` | `object` { id, name, image } | Collection it's in |
+| `grade` | `object` { id, name, color } | Grade name and hex color |
+| `variants` | `object[]` { wear, market_hash_name, image } | One entry per wear, with its market name and image |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "decorated-weapon-15005",
+    def_index: "15005",
+    def_indexes: [
+      "15005",
+    ],
+    name: "Forest Fire Flame Thrower",
+    description: "Afterburn reduces Medi Gun healing and resist shield effects.\nAlt-Fire: Release a blast of air that pushes enemies and projectiles and extinguishes teammates th…",
+    item_type: "Flame Thrower",
+    classes: [
+      "Pyro",
+    ],
+    image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffsD…",
+    market_hash_name: null,
+    market_qualities: [],
+    original: {
+      name: "concealedkiller_flamethrower_forestfire",
+      item_name: "#TF_Weapon_FlameThrower",
+      image_inventory: "backpack/weapons/c_models/c_flamethrower/c_flamethrower",
+    },
+    slot: "primary",
+    paint_kit: 9,
+    weapon: {
+      id: "weapon-208",
+      name: "Flame Thrower",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_flamethrower_large.8e40da0e6d0cd29cf61714512207c90972c10a5f.png",
+    },
+    collection: {
+      id: "collection-concealed-killer-collection",
+      name: "Concealed Killer Collection",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/weapons_case_01_concealed_large.62927c470a5362e8857e339ffdf5a4755ece16eb.png",
+    },
+    grade: {
+      id: "grade-rare",
+      name: "Mercenary",
+      color: "#4B69FF",
+    },
+    variants: [
+      {
+        wear: "Factory New",
+        market_hash_name: "Forest Fire Flame Thrower (Factory New)",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffsD…",
+      },
+      {
+        wear: "Minimal Wear",
+        market_hash_name: "Forest Fire Flame Thrower (Minimal Wear)",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffsD…",
+      },
+      // 3 more
+    ],
+  },
+  // 157 more
+]
+```
+
+## Painted weapons
+
+A war paint applied to a weapon, like the Team Serviced Rescue Ranger.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/painted_weapons.json
+- Size: 16.5 MB, 6,477 items
+- The game doesn't list these, any war paint works on any weapon with `paintable: true`. Only the ones that have been on the Steam market are here.
+- `variants` has one entry per wear, with its `market_hash_name` and image.
+- The Festivized, Strange and Unusual versions go before the name on the market: `Strange Festivized Team Serviced Rescue Ranger (Field-Tested)`.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `name` | `string` | Display name |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `slot` | `string` | Loadout slot |
+| `paint_kit` | `number` | War paint id |
+| `weapon` | `object` { id, name, image } | The weapon it's based on |
+| `war_paint` | `object` { id, name, image } | The war paint on it |
+| `collection` | `object` { id, name, image } | Collection it's in |
+| `grade` | `object` { id, name, color } | Grade name and hex color |
+| `variants` | `object[]` { wear, market_hash_name, image } | One entry per wear, with its market name and image |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "painted-weapon-37-102",
+    name: "Wrapped Reviver Mk.II Übersaw",
+    item_type: "Bonesaw",
+    classes: [
+      "Medic",
+    ],
+    image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+    slot: "melee",
+    paint_kit: 102,
+    weapon: {
+      id: "weapon-37",
+      name: "Übersaw",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_ubersaw_large.a7f3a79c2dc2f23f0e5060b37d581c1f0e9d653f.png",
+    },
+    war_paint: {
+      id: "war-paint-16102",
+      name: "Wrapped Reviver Mk.II",
+      image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+    },
+    collection: {
+      id: "collection-campaign3paintkits-contract1-collection",
+      name: "Decorated War Hero Collection",
+      image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+    },
+    grade: {
+      id: "grade-mythical",
+      name: "Commando",
+      color: "#8847FF",
+    },
+    variants: [
+      {
+        wear: "Factory New",
+        market_hash_name: "Wrapped Reviver Mk.II Übersaw (Factory New)",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+      },
+      {
+        wear: "Minimal Wear",
+        market_hash_name: "Wrapped Reviver Mk.II Übersaw (Minimal Wear)",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+      },
+      // 3 more
+    ],
+  },
+  // 6,476 more
+]
+```
+
+## War paints
+
+War paints, like Team Serviced. They can go on any weapon with `paintable: true`.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/war_paints.json
+- Size: 435 KB, 163 items
+- `variants` has one entry per wear, with its `market_hash_name` and image.
+- A painted weapon on the market is named `<war paint> <weapon> (<wear>)`, like `Team Serviced Rescue Ranger (Field-Tested)`.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `any[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `any[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `paint_kit` | `number` | War paint id |
+| `collection` | `object` { id, name, image } | Collection it's in |
+| `grade` | `object` { id, name, color } | Grade name and hex color |
+| `variants` | `object[]` { wear, market_hash_name, image } | One entry per wear, with its market name and image |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "war-paint-16102",
+    def_index: "16102",
+    def_indexes: [
+      "16102",
+    ],
+    name: "Wrapped Reviver Mk.II",
+    description: "Can be redeemed for an item with the same pattern.",
+    item_type: "War Paint",
+    classes: [],
+    image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+    market_hash_name: null,
+    market_qualities: [],
+    original: {
+      name: "Paintkit 102",
+      item_name: "#TF_PaintKitTool",
+      image_inventory: "backpack/items/paintkit_tool",
+    },
+    paint_kit: 102,
+    collection: {
+      id: "collection-campaign3paintkits-contract1-collection",
+      name: "Decorated War Hero Collection",
+      image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+    },
+    grade: {
+      id: "grade-mythical",
+      name: "Commando",
+      color: "#8847FF",
+    },
+    variants: [
+      {
+        wear: "Factory New",
+        market_hash_name: "Wrapped Reviver Mk.II War Paint (Factory New)",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+      },
+      {
+        wear: "Minimal Wear",
+        market_hash_name: "Wrapped Reviver Mk.II War Paint (Minimal Wear)",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+      },
+      // 3 more
+    ],
+  },
+  // 162 more
+]
+```
+
+## Australium weapons
+
+Gold versions of some weapons. They're always Strange.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/australium_weapons.json
+- Size: 22 KB, 19 items
+- `weapon` is the normal version of the weapon.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `slot` | `string` | Loadout slot |
+| `weapon` | `object` { id, name, image } | The weapon it's based on |
+| `festivized` | `object` { market_hash_name, image } | Market name and image of the Festivized version |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "australium-45",
+    def_index: "45",
+    def_indexes: [
+      "45",
+    ],
+    name: "Australium Force-a-Nature",
+    description: "This weapon reloads its entire clip at once",
+    item_type: "Scattergun",
+    classes: [
+      "Scout",
+    ],
+    image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEIUwMeSBnuvQdBidr0CP6zD-8Mn-U55IJS3Hg4xFB_NbSzY…",
+    market_hash_name: "Strange Australium Force-a-Nature",
+    market_qualities: [
+      "Strange",
+    ],
+    original: {
+      name: "The Force-a-Nature",
+      item_name: "#TF_Unique_Achievement_Scattergun_Double",
+      image_inventory: "backpack/weapons/c_models/c_double_barrel_gold",
+    },
+    slot: "primary",
+    weapon: {
+      id: "weapon-45",
+      name: "Force-a-Nature",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_double_barrel_large.9ab38a942dfb488628d0c4db8b0e59fe57baa5ae.png",
+    },
+    festivized: {
+      market_hash_name: "Strange Festivized Australium Force-a-Nature",
+      image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEIUwMeSBnuvQdBidr0CP6zD-8Mn-U55IJS3Hg4xFB_NbSzY…",
+    },
+  },
+  // 18 more
+]
+```
+
+## Cosmetics
+
+Hats and misc items.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/cosmetics.json
+- Size: 1.7 MB, 1,939 items
+- `equip_regions` are the parts of the body the item uses. Two items with the same region can't be worn together.
+- `styles` are the looks you can switch between, with their own image when the game has one.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `equip_regions` | `string\|object[]` { hat, pyro_head_replacement, whole_head, head_skin, face, shirt, left_shoulder } | Parts of the body it uses |
+| `paintable` | `boolean` | Can be painted (cosmetics) or get a war paint (weapons) |
+| `holiday_restriction` | `string \| null` | Holiday it only shows up on |
+| `stats` | `object[]` { text, type } | Lines shown under the item in the game, with their type |
+| `styles` | `object[]` { name, image } | Styles you can switch between |
+| `collection` | `object \| null` { id, name, image } | Collection it's in |
+| `grade` | `object \| null` { id, name, color } | Grade name and hex color |
+| `first_sale_date` | `string \| null` | Date it was added |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "cosmetic-576",
+    def_index: "576",
+    def_indexes: [
+      "576",
+    ],
+    name: "Spine-Chilling Skull 2011",
+    description: "Re-express your undying hatred for the living annually with this skull-themed hate hat.",
+    item_type: "Hat",
+    classes: [
+      "Scout",
+      "Soldier",
+      // 7 more
+    ],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/skull_horns_b_large.6bccad1a9449490aa6c4fe61dcdfd35cbd432b4e.png",
+    market_hash_name: "The Spine-Chilling Skull 2011",
+    market_qualities: [
+      "Unique",
+    ],
+    original: {
+      name: "Spine-Chilling Skull 2011",
+      item_name: "#TF_Halloween_Skullcap2011",
+      image_inventory: "backpack/player/items/all_class/skull_horns_b",
+    },
+    equip_regions: [
+      "hat",
+    ],
+    paintable: true,
+    holiday_restriction: null,
+    stats: [
+      {
+        text: "This is a special Halloween 2011 item",
+        type: "positive",
+      },
+    ],
+    styles: [
+      {
+        name: "Spine-Tingling",
+        image: null,
+      },
+      {
+        name: "Spine-Cooling",
+        image: null,
+      },
+      // 1 more
+    ],
+    collection: null,
+    grade: null,
+    first_sale_date: "2011-10-28",
+  },
+  // 1,938 more
+]
+```
+
+## Taunts
+
+Taunts you can equip.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/taunts.json
+- Size: 82 KB, 128 items
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `first_sale_date` | `string \| null` | Date it was added |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "taunt-30672",
+    def_index: "30672",
+    def_indexes: [
+      "30672",
+    ],
+    name: "Taunt: Zoomin' Broom",
+    description: "Community Created All Class Taunt\nShow 'em who has the best broom skills!\n\nUse Forward and Back keys to move\n and the Strafe keys to rotate.",
+    item_type: "Special Taunt",
+    classes: [
+      "Scout",
+      "Soldier",
+      // 7 more
+    ],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/zoomin_broom_large.b7e139191a10e6a3c1ec09a5884d8bb9e2ad8470.png",
+    market_hash_name: "Taunt: Zoomin' Broom",
+    market_qualities: [
+      "Unique",
+      "Unusual",
+    ],
+    original: {
+      name: "Taunt: Zoomin' Broom",
+      item_name: "#TF_zoomin_broom",
+      image_inventory: "backpack/workshop/player/items/all_class/zoomin_broom/zoomin_broom",
+    },
+    first_sale_date: "2015-10-27",
+  },
+  // 127 more
+]
+```
+
+## Medals
+
+Tournament medals, community medals and badges.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/medals.json
+- Size: 5.2 MB, 7,847 items
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `any[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "medal-296",
+    def_index: "296",
+    def_indexes: [
+      "296",
+    ],
+    name: "License to Maim",
+    description: "And kill, and break, and smash, and bite. Mainly maim, though.",
+    item_type: "Badge",
+    classes: [
+      "Scout",
+      "Soldier",
+      // 7 more
+    ],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/ttg_badge_large.c9664dd94ff7640d325cc2b0b1e32283801dc22f.png",
+    market_hash_name: null,
+    market_qualities: [],
+    original: {
+      name: "TTG Badge",
+      item_name: "#TF_TTG_Badge",
+      image_inventory: "backpack/player/items/all_class/ttg_badge",
+    },
+  },
+  // 7,846 more
+]
+```
+
+## Crates
+
+Crates and cases, with the key that opens them and what's inside.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/crates.json
+- Size: 347 KB, 101 items
+- `market_hash_name` is null for crates that get their series when they drop, like the Mann Co. Supply Crate. The market name has it: `Mann Co. Supply Crate Series #45`. Their `contains` is null too, it depends on the series.
+- `rare_note` is the line under the contents, like `or an Exceedingly Rare Special Item!`.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string` | In-game description |
+| `item_type` | `string \| null` | Item type, like Hat or Rocket Launcher |
+| `classes` | `any[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `series` | `number \| null` | Crate series number |
+| `market_series` | `number[] \| null` | Series numbers this crate is sold as on the market, when there are several |
+| `key` | `object \| null` { id, name, image } | Key that opens it |
+| `collection` | `object \| null` { id, name, image } | Collection it's in |
+| `contains` | `object[] \| null` { id, name, image } | Items that can come out of it |
+| `rare_note` | `string \| null` | Line under the contents about the rare item |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "crate-5806",
+    def_index: "5806",
+    def_indexes: [
+      "5806",
+    ],
+    name: "The Concealed Killer Weapons Case",
+    description: "This Case is locked and requires a\nGun Mettle Key to open.\n\nContains an item from the Concealed Killer Collection.",
+    item_type: "Supply Crate",
+    classes: [],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/weapons_case_01_concealed_large.62927c470a5362e8857e339ffdf5a4755ece16eb.png",
+    market_hash_name: "The Concealed Killer Weapons Case",
+    market_qualities: [
+      "Unique",
+    ],
+    original: {
+      name: "Operation Summer 2015 Concealed Killer Case",
+      item_name: "#TF_ConcealedKiller_Case",
+      image_inventory: "backpack/player/items/crafting/weapons_case_01_concealed",
+    },
+    series: 93,
+    market_series: null,
+    key: {
+      id: "key-5805",
+      name: "Gun Mettle Key",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/weapons_key_gun_mettle_large.879dec4e828f5b9a756906b3f6e947a25682b87d.png",
+    },
+    collection: {
+      id: "collection-concealed-killer-collection",
+      name: "Concealed Killer Collection",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/weapons_case_01_concealed_large.62927c470a5362e8857e339ffdf5a4755ece16eb.png",
+    },
+    contains: [
+      {
+        id: "decorated-weapon-15000",
+        name: "Night Owl Sniper Rifle",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkZ…",
+      },
+      {
+        id: "decorated-weapon-15001",
+        name: "Woodsy Widowmaker SMG",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkY…",
+      },
+      // 13 more
+    ],
+    rare_note: null,
+  },
+  // 100 more
+]
+```
+
+## Keys
+
+Keys and the crates they open.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/keys.json
+- Size: 53 KB, 68 items
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `any[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `crates` | `object[]` { id, name, image } | Crates it opens, or the case of a collection |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "key-5021",
+    def_index: "5021",
+    def_indexes: [
+      "5021",
+      "5049",
+      // 14 more
+    ],
+    name: "Mann Co. Supply Crate Key",
+    description: "Used to open locked supply crates.",
+    item_type: "Tool",
+    classes: [],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/key_large.354829243e53d73a5a75323c88fc5689ecb19359.png",
+    market_hash_name: "Mann Co. Supply Crate Key",
+    market_qualities: [
+      "Unique",
+    ],
+    original: {
+      name: "Decoder Ring",
+      item_name: "#TF_Tool_DecoderRing",
+      image_inventory: "backpack/player/items/crafting/key",
+    },
+    crates: [
+      {
+        id: "crate-5022",
+        name: "Mann Co. Supply Crate",
+        image: "https://steamcdn-a.akamaihd.net/apps/440/icons/crate_large.4ca851c13c3907ca378765fbb91a22b6c79d3d87.png",
+      },
+      {
+        id: "crate-5068",
+        name: "Salvaged Mann Co. Supply Crate",
+        image: "https://steamcdn-a.akamaihd.net/apps/440/icons/crate_salvage_large.a855468874cd858edaa828eeedc5ad98a694ed12.png",
+      },
+      // 8 more
+    ],
+  },
+  // 67 more
+]
+```
+
+## Paints
+
+Paint cans for cosmetics.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/paints.json
+- Size: 19 KB, 29 items
+- Team paints have a different color on BLU, in `color_blu`.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `any[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `color` | `string` | Hex color, or the RED one for team paints |
+| `color_blu` | `string \| null` | Hex color on BLU, only for team paints |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "paint-5046",
+    def_index: "5046",
+    def_indexes: [
+      "5046",
+    ],
+    name: "Team Spirit",
+    description: "Used to paint other items the color of your current team.",
+    item_type: "Tool",
+    classes: [],
+    image: "https://community.akamai.steamstatic.com/economy/image/IzMF03bi9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdEH9myp0erksICfSLcfMQEs5nqWSMU5OD2NwHzHZdmihGKyv2yXdsa7g9fsrW0…",
+    market_hash_name: "Team Spirit",
+    market_qualities: [
+      "Unique",
+    ],
+    original: {
+      name: "Paint Can Team Color",
+      item_name: "#TF_Tool_PaintCan_TeamColor",
+      image_inventory: "backpack/player/items/crafting/teampaint",
+    },
+    color: "#B8383B",
+    color_blu: "#5885A2",
+  },
+  // 28 more
+]
+```
+
+## Strange parts
+
+Strange parts and Strange filters.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/strange_parts.json
+- Size: 182 KB, 245 items
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `any[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `any[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `type` | `string` | Type |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "strange-part-6000",
+    def_index: "6000",
+    def_indexes: [
+      "6000",
+    ],
+    name: "Strange Part: Heavies Killed",
+    description: "Adding this Strange Part to a Strange-quality weapon or cosmetic will enable it to track the number of Heavies you kill.\n\nStrange Parts applied to weapons will …",
+    item_type: "Strange Part",
+    classes: [],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/strange_part_heavies_killed_large.5945e5a3a671cc667a8c25b3ec388d686456b386.png",
+    market_hash_name: "Strange Part: Heavies Killed",
+    market_qualities: [],
+    original: {
+      name: "Strange Part: Heavies Killed",
+      item_name: "#TF_StrangePart_HeaviesKilled",
+      image_inventory: "backpack/crafting/strange_part_heavies_killed",
+    },
+    type: "part",
+  },
+  // 244 more
+]
+```
+
+## Tools
+
+Name tags, Strangifiers, Festivizers, Unusualifiers and other tools.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/tools.json
+- Size: 94 KB, 140 items
+- `target` is the item it works on, for tools made for one item.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string \| null` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+| `tool_type` | `string \| null` | Tool type in the game files |
+| `target` | `object \| null` { id, name, image } | Item it can be used on |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "tool-233",
+    def_index: "233",
+    def_indexes: [
+      "233",
+    ],
+    name: "Secret Saxton",
+    description: "When used, this Action Item gives a random gift\nto a random person on the server!",
+    item_type: "Gift",
+    classes: [
+      "Scout",
+      "Soldier",
+      // 7 more
+    ],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/gift_single_large.b6284ec7bc4ab65e2ebe0a922d3f1a8cb600bacd.png",
+    market_hash_name: "Secret Saxton",
+    market_qualities: [
+      "Unique",
+    ],
+    original: {
+      name: "Gift - 1 Player",
+      item_name: "#TF_Gift_RandomPerson",
+      image_inventory: "backpack/crafting/gift_single",
+    },
+    tool_type: "gift",
+    target: null,
+  },
+  // 139 more
+]
+```
+
+## Killstreak kits
+
+Killstreak kits and fabricators, one per weapon and tier.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/killstreak_kits.json
+- Size: 546 KB, 790 items
+- `tier` is 1 for Killstreak, 2 for Specialized and 3 for Professional.
+- Only weapons with a kit that has been on the Steam market are here.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `name` | `string` | Display name |
+| `type` | `string` | Type |
+| `tier` | `number` | 1 Killstreak, 2 Specialized, 3 Professional |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `target` | `object` { id, name, image } | Item it can be used on |
+| `original` (optional) | `object` { image_inventory } | Raw values from the game files |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "killstreak-fabricator-2-35",
+    name: "Specialized Killstreak Kritzkrieg Kit Fabricator",
+    type: "fabricator",
+    tier: 2,
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/professional_kit_large.386bfdf01ce69a0764aae7f2b7bc34137bc90a61.png",
+    market_hash_name: "Specialized Killstreak Kritzkrieg Kit Fabricator",
+    target: {
+      id: "weapon-35",
+      name: "Kritzkrieg",
+      image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_overhealer_large.ae4b95d05aa93b1c4230078081ba335745130058.png",
+    },
+    original: {
+      image_inventory: "backpack/crafting/professional_kit",
+    },
+  },
+  // 789 more
+]
+```
+
+## Crafting
+
+Metal, class and slot tokens.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/crafting.json
+- Size: 31 KB, 52 items
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `def_index` | `string` | Definition index from items_game |
+| `def_indexes` | `string[]` | Every def index this item has in the game files. Stock weapons have the stock and the Upgradeable one, promo items a promo copy |
+| `name` | `string` | Display name |
+| `description` | `string \| null` | In-game description |
+| `item_type` | `string` | Item type, like Hat or Rocket Launcher |
+| `classes` | `string[]` | Classes that can use it, empty when all can |
+| `image` | `string` | Image URL |
+| `market_hash_name` | `string \| null` | Steam Community Market name of the Unique version, null when it isn't on the market |
+| `market_qualities` | `string[]` | Qualities it's sold in on the market, like Strange or Vintage |
+| `original` | `object` { name, item_name, image_inventory } | Raw values from the game files |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "crafting-725",
+    def_index: "725",
+    def_indexes: [
+      "725",
+    ],
+    name: "Tour of Duty Ticket",
+    description: "Present this ticket in Mann vs. Machine to play Mann Up Mode on an official server to earn rare items and track progress on your Tour of Duty Badge.",
+    item_type: "Ticket",
+    classes: [],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/mvm_ticket_large.c5057154f4fc93c0f5c667f69a988971b19bb95f.png",
+    market_hash_name: "Tour of Duty Ticket",
+    market_qualities: [
+      "Unique",
+    ],
+    original: {
+      name: "Tour of Duty Ticket",
+      item_name: "#TF_MvM_ChallengeTicket",
+      image_inventory: "backpack/crafting/mvm_ticket",
+    },
+  },
+  // 51 more
+]
+```
+
+## Collections
+
+Collections and their items, best grade first.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/collections.json
+- Size: 361 KB, 68 items
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `name` | `string` | Display name |
+| `image` | `string` | Image URL |
+| `description` | `string \| null` | In-game description |
+| `crates` | `object[]` { id, name, image } | Crates it opens, or the case of a collection |
+| `collections` | `object[]` { id, name, image } | The collections in it, for groups like The Gun Mettle Collections |
+| `items` | `object[]` { id, name, image, grade } | Items in it |
+| `original` | `object` { name } | Raw values from the game files |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "collection-concealed-killer-collection",
+    name: "Concealed Killer Collection",
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/weapons_case_01_concealed_large.62927c470a5362e8857e339ffdf5a4755ece16eb.png",
+    description: "Items from the Concealed Killer Collection:",
+    crates: [
+      {
+        id: "crate-5806",
+        name: "The Concealed Killer Weapons Case",
+        image: "https://steamcdn-a.akamaihd.net/apps/440/icons/weapons_case_01_concealed_large.62927c470a5362e8857e339ffdf5a4755ece16eb.png",
+      },
+    ],
+    collections: [],
+    items: [
+      {
+        id: "decorated-weapon-15013",
+        name: "Red Rock Roscoe Pistol",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPfflD…",
+        grade: {
+          id: "grade-ancient",
+          name: "Elite",
+          color: "#EB4B4B",
+        },
+      },
+      {
+        id: "decorated-weapon-15014",
+        name: "Sand Cannon Rocket Launcher",
+        image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664MayTdinxVwPffkD…",
+        grade: {
+          id: "grade-ancient",
+          name: "Elite",
+          color: "#EB4B4B",
+        },
+      },
+      // 13 more
+    ],
+    original: {
+      name: "Concealed_killer_collection",
+    },
+  },
+  // 67 more
+]
+```
+
+## Item sets
+
+Weapons and cosmetics that go together.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/item_sets.json
+- Size: 56 KB, 73 items
+- `image` is the image of the first item.
+
+### Schema
+
+Array of objects:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Unique identifier |
+| `name` | `string` | Display name |
+| `image` | `string` | Image URL |
+| `items` | `object[]` { id, name, image } | Items in it |
+| `bonus` | `object[]` { text, type } | What you get for wearing the full set, empty for most sets |
+| `original` | `object` { name } | Raw values from the game files |
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+[
+  {
+    id: "set-polycount-pyro",
+    name: "The Gas Jockey's Gear",
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_degreaser_large.275364c9c33d7c25bb4de321c2d6f43a0f5d8885.png",
+    items: [
+      {
+        id: "weapon-215",
+        name: "Degreaser",
+        image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_degreaser_large.275364c9c33d7c25bb4de321c2d6f43a0f5d8885.png",
+      },
+      {
+        id: "weapon-214",
+        name: "Powerjack",
+        image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_powerjack_large.283c33ec19ae8da05d1a8fa3e1fe4f97668068a8.png",
+      },
+      // 1 more
+    ],
+    bonus: [
+      {
+        text: "Leave a Calling Card on your victims",
+        type: "positive",
+      },
+    ],
+    original: {
+      name: "polycount_pyro",
+    },
+  },
+  // 72 more
+]
+```
+
+## All items
+
+Every item from every list in a single object, keyed by `id`.
+
+- URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/all.json
+- Size: 26.7 MB, 18,620 items
+- This one is big because of the medals and painted weapons. Use the smaller lists unless you need to look up any item by `id`.
+
+### Schema
+
+An object keyed by item `id`. Each item looks the same as it does in its own list.
+
+### Example
+
+A real item from the English file, with long arrays and text cut short.
+
+```jsonc
+{
+  "weapon-208": {
+    id: "weapon-208",
+    def_index: "208",
+    def_indexes: [
+      "21",
+      "208",
+    ],
+    name: "Flame Thrower",
+    description: "Afterburn reduces Medi Gun healing and resist shield effects.\nAlt-Fire: Release a blast of air that pushes enemies and projectiles and extinguishes teammates th…",
+    item_type: "Flame Thrower",
+    classes: [
+      "Pyro",
+    ],
+    image: "https://steamcdn-a.akamaihd.net/apps/440/icons/c_flamethrower_large.8e40da0e6d0cd29cf61714512207c90972c10a5f.png",
+    market_hash_name: null,
+    market_qualities: [
+      "Unique",
+      "Strange",
+    ],
+    original: {
+      name: "Upgradeable TF_WEAPON_FLAMETHROWER",
+      item_name: "#TF_Weapon_FlameThrower",
+      image_inventory: "backpack/weapons/c_models/c_flamethrower/c_flamethrower",
+    },
+    slot: "primary",
+    slots: {
+      Pyro: "primary",
+    },
+    item_class: "tf_weapon_flamethrower",
+    stock: true,
+    paintable: true,
+    festivized: {
+      market_hash_name: "Festivized Flame Thrower",
+      image: "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEMaQkUTxr2vTx8mMnvA-aHAfQ_ktk664Ma2gltnQB2Mfe9I…",
+    },
+    stats: [
+      {
+        text: "Extinguishing teammates restores 20 health",
+        type: "positive",
+      },
+    ],
+    styles: [],
+    first_sale_date: "2010-09-29",
+  },
+  // 18,619 more ids
+}
+```
