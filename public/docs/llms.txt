@@ -24,7 +24,7 @@ Every endpoint is a JSON file on GitHub, just GET it.
 - [Crates](https://bymykel.github.io/team-fortress-api/crates.json.md): Crates and cases, with the key that opens them and what's inside. `crates.json`, 347 KB
 - [Keys](https://bymykel.github.io/team-fortress-api/keys.json.md): Keys and the crates they open. `keys.json`, 53 KB
 - [Paints](https://bymykel.github.io/team-fortress-api/paints.json.md): Paint cans for cosmetics. `paints.json`, 19 KB
-- [Strange parts](https://bymykel.github.io/team-fortress-api/strange_parts.json.md): Strange parts and Strange filters. `strange_parts.json`, 182 KB
+- [Strange parts](https://bymykel.github.io/team-fortress-api/strange_parts.json.md): Strange parts and Strange filters. `strange_parts.json`, 181 KB
 - [Tools](https://bymykel.github.io/team-fortress-api/tools.json.md): Name tags, Strangifiers, Festivizers, Unusualifiers and other tools. `tools.json`, 94 KB
 - [Killstreak kits](https://bymykel.github.io/team-fortress-api/killstreak_kits.json.md): Killstreak kits and fabricators, one per weapon and tier. `killstreak_kits.json`, 546 KB
 - [Crafting](https://bymykel.github.io/team-fortress-api/crafting.json.md): Metal, class and slot tokens. `crafting.json`, 31 KB

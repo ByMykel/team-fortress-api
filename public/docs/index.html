@@ -702,13 +702,21 @@ node update.js --languages all</code></pre></div>
                 <ul><li>The files can be big. Grab the smallest one that has what you need, and leave <code>all.json</code> for when you really need it.</li><li>Every item has an <code>id</code> like <code>weapon-18</code> or <code>war-paint-17417</code>. Lists point to each other through it: <code>crates[].key.id</code> is a <code>keys[].id</code>.</li><li><code>market_hash_name</code> is the Steam Community Market name of the Unique version. Other qualities go before it without &quot;The&quot;: <code>Strange Team Captain</code>.</li><li>War paints and decorated weapons have one market name and image per wear in <code>variants</code>.</li><li>Only English is published for now. Names and descriptions are translated in other languages, <code>market_hash_name</code> is always English.</li></ul>
 
                 
+                <h2 id="contributors">Contributors</h2>
+                <p>Thanks to everyone who has helped out.</p>
+                <style>
+                    .contributor-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+                    .contributor-list img { display: block; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-soft); border: 1px solid var(--border); }
+                    .contributor-list a { border-radius: 50%; }
+                </style>
+                <div class="contributor-list"><a href="https://github.com/ByMykel/team-fortress-api/commits?author=ByMykel" target="_blank" rel="noopener" title="ByMykel"><img src="https://avatars.githubusercontent.com/u/38622893?v=4&amp;s=88" alt="ByMykel" width="44" height="44" loading="lazy"></a></div>
                 <p class="footer-note">Not affiliated with Valve. Source on <a href="https://github.com/ByMykel/team-fortress-api">GitHub</a>.</p>
             </main>
 
             <aside class="toc" aria-label="On this page">
                 <p class="toc-title">On this page</p>
                 <ul>
-                    <li><a href="#base-url">Base URL</a></li><li><a href="#languages">Languages</a></li><li><a href="#llms">Working with LLMs</a></li>
+                    <li><a href="#base-url">Base URL</a></li><li><a href="#languages">Languages</a></li><li><a href="#llms">Working with LLMs</a></li><li><a href="#contributors">Contributors</a></li>
                 </ul>
             </aside>
         </div>

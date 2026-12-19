@@ -23,7 +23,7 @@ https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/w
 | [`crates.json`](https://bymykel.github.io/team-fortress-api/crates.html) | Crates and cases, with the key that opens them and what's inside | 101 | 347 KB |
 | [`keys.json`](https://bymykel.github.io/team-fortress-api/keys.html) | Keys and the crates they open | 68 | 53 KB |
 | [`paints.json`](https://bymykel.github.io/team-fortress-api/paints.html) | Paint cans for cosmetics | 29 | 19 KB |
-| [`strange_parts.json`](https://bymykel.github.io/team-fortress-api/strange-parts.html) | Strange parts and Strange filters | 245 | 182 KB |
+| [`strange_parts.json`](https://bymykel.github.io/team-fortress-api/strange-parts.html) | Strange parts and Strange filters | 245 | 181 KB |
 | [`tools.json`](https://bymykel.github.io/team-fortress-api/tools.html) | Name tags, Strangifiers, Festivizers, Unusualifiers and other tools | 140 | 94 KB |
 | [`killstreak_kits.json`](https://bymykel.github.io/team-fortress-api/killstreak-kits.html) | Killstreak kits and fabricators, one per weapon and tier | 790 | 546 KB |
 | [`crafting.json`](https://bymykel.github.io/team-fortress-api/crafting.html) | Metal, class and slot tokens | 52 | 31 KB |

@@ -3,7 +3,7 @@
 Strange parts and Strange filters.
 
 - URL: https://raw.githubusercontent.com/ByMykel/team-fortress-api/main/public/api/en/strange_parts.json
-- Size: 182 KB, 245 items
+- Size: 181 KB, 245 items
 
 ## Schema
 
