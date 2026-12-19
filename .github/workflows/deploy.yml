@@ -3,23 +3,33 @@ name: Deploy to GitHub pages
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "public/docs/**"
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          git init
-          git add -A
-          git config --local user.email "github-actions[bot]"
-          git config --local user.name "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m 'deploy'
-        working-directory: ./public/docs
-      - uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
-          branch: gh-pages
-          folder: public/docs
+          sparse-checkout: public/docs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public/docs
+      - id: deployment
+        uses: actions/deploy-pages@v5
