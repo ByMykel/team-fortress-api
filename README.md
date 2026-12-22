@@ -65,3 +65,7 @@ npm run generate-docs   # writes public/docs/
 ```
 
 When the file tracker commits new game files, it starts the [update workflow](.github/workflows/update.yml), which builds the API and the docs, commits them as `manifest <id>` and deploys the docs.
+
+## License
+
+[MIT](LICENSE). Not affiliated with Valve. Team Fortress is a trademark of Valve Corporation. All game content, including names, images and data, belongs to Valve or its respective owners.
