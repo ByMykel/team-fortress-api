@@ -60,11 +60,12 @@ that has one, or the plain icon if none does yet.
 - [team-fortress-file-tracker](https://github.com/ByMykel/team-fortress-file-tracker): `items_game.json`, the English text, `images_static.json` and `images_economy.json`
 
 ```
-npm run update          # writes public/api/en/
-npm run generate-docs   # writes public/docs/
+npm run update   # writes public/api/en/
+npm run readme   # updates the table above
+npm run docs     # builds the docs in docs/dist/
 ```
 
-When the file tracker commits new game files, it starts the [update workflow](.github/workflows/update.yml), which builds the API and the docs, commits them as `manifest <id>` and deploys the docs.
+When the file tracker commits new game files, it starts the [update workflow](.github/workflows/update.yml), which builds the API, commits it as `manifest <id>` and deploys the docs. They are made with [littledocs](https://github.com/ByMykel/littledocs), and GitHub builds them on each deploy.
 
 ## License
 

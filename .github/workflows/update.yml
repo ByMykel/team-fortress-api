@@ -28,10 +28,8 @@ jobs:
       - name: Build the API
         run: node update.js
 
-      - name: Generate docs
-        run: npm run generate-docs
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Update the README table
+        run: npm run readme
 
       - name: Read the manifest id
         id: manifest
