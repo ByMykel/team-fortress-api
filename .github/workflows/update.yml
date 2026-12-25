@@ -39,7 +39,7 @@ jobs:
         id: commit
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
-          commit_message: "manifest ${{ steps.manifest.outputs.id }}"
+          commit_message: "chore: update data (manifest ${{ steps.manifest.outputs.id }})"
 
       # Pushes made with github.token don't start other workflows
       - name: Deploy docs

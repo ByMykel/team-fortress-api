@@ -65,7 +65,7 @@ npm run readme   # updates the table above
 npm run docs     # builds the docs in docs/dist/
 ```
 
-When the file tracker commits new game files, it starts the [update workflow](.github/workflows/update.yml), which builds the API, commits it as `manifest <id>` and deploys the docs. They are made with [littledocs](https://github.com/ByMykel/littledocs), and GitHub builds them on each deploy.
+When the file tracker commits new game files, it starts the [update workflow](.github/workflows/update.yml), which builds the API, commits it as `chore: update data (manifest <id>)` and deploys the docs. They are made with [littledocs](https://github.com/ByMykel/littledocs), and GitHub builds them on each deploy.
 
 ## License
 
